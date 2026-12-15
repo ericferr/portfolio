@@ -488,3 +488,28 @@ main {
 .ver-sistema[open] > summary { opacity: .75; }
 .ver-sistema .galeria { margin-top: 1rem; }
 .ver-sistema .galeria img { object-fit: contain; height: auto; background: #fff; }
+
+/* Botón grande del recorrido y portal de demos */
+.boton-recorrido { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .2rem; margin: 1.2rem 0 .4rem; padding: 1.05rem 1.9rem; border-radius: 14px; background: var(--acento, #e8590c); color: #fff; font-size: clamp(1.25rem, 3.2vw, 1.8rem); font-weight: 700; text-decoration: none; box-shadow: 0 10px 34px rgba(232, 89, 12, .35); transition: transform .15s ease, box-shadow .15s ease; }
+.boton-recorrido:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(232, 89, 12, .5); }
+.boton-recorrido-sub { font-size: .8rem; font-weight: 500; opacity: .9; }
+
+.recorrido { min-height: 100vh; background: #0b1017; color: #e8edf4; display: flex; flex-direction: column; }
+.recorrido-barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .8rem; padding: .55rem .9rem; background: rgba(11, 16, 23, .96); border-bottom: 1px solid #1f2a38; backdrop-filter: blur(6px); }
+.recorrido-inicio { flex: none; color: #e8edf4; text-decoration: none; font-weight: 600; padding: .4rem .7rem; border: 1px solid #2a3a4d; border-radius: 8px; }
+.recorrido-tabs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.recorrido-tab { flex: none; position: relative; cursor: pointer; padding: .42rem .8rem; border-radius: 999px; border: 1px solid #2a3a4d; background: transparent; color: #b6c2d1; font-size: .86rem; font-family: inherit; }
+.recorrido-tab:hover { color: #fff; border-color: #4a6178; }
+.recorrido-tab.activo { background: #0b5ea8; border-color: #0b5ea8; color: #fff; }
+.recorrido-punto { display: inline-block; width: 7px; height: 7px; margin-left: .45rem; border-radius: 50%; background: #f2a53a; vertical-align: middle; }
+.recorrido-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: .9rem 1.1rem .5rem; }
+.recorrido-cabecera h1 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+.recorrido-tipo { margin: .15rem 0 0; color: #8fa1b5; font-size: .9rem; }
+.recorrido-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.recorrido-marco { flex: 1; width: 100%; min-height: 72vh; border: 0; background: #fff; }
+.recorrido-ficha { flex: 1; max-width: 920px; margin: 0 auto; padding: 1rem 1.1rem 2rem; }
+.recorrido-ficha p { line-height: 1.55; }
+.recorrido-etiqueta { display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: #3a2b12; color: #f2a53a; font-size: .78rem; font-weight: 700; margin-bottom: .6rem; }
+.recorrido-nota { color: #8fa1b5; font-size: .88rem; }
+.recorrido-captura { width: 100%; height: auto; border-radius: 10px; border: 1px solid #1f2a38; background: #fff; margin-top: .6rem; }
+.recorrido-aviso { margin: 0; padding: .6rem 1.1rem; text-align: center; font-size: .8rem; color: #8fa1b5; border-top: 1px solid #1f2a38; }

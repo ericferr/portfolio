@@ -47,6 +47,12 @@ export default async function Pagina({ params }) {
             <p className="hero-rol entrada">{hero.rol}</p>
             <p className="hero-rol-sec entrada">{hero.rolSecundario}</p>
             <p className="hero-linea entrada">{hero.linea}</p>
+            <a className="boton-recorrido entrada" href={`/${lang}/sistemas`}>
+              {lang === 'es' ? 'Recorrer los sistemas' : 'Tour the systems'}
+              <span className="boton-recorrido-sub">
+                {lang === 'es' ? 'Demos con datos de ejemplo · 10 sistemas' : 'Demos with sample data · 10 systems'}
+              </span>
+            </a>
             <div className="botones entrada">
               {hero.botones.map((b) => (
                 <a
