@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control · Seguimiento · Archivo · demo</title>
+<style>
+  :root { --fg:#1c2733; --mut:#64748b; --ac:#2457a6; --ln:#dde4ec; --bg:#f3f6fa; }
+  * { box-sizing:border-box; } body { margin:0; font:14.5px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--fg); background:var(--bg); }
+  .aviso { background:#fff4d6; color:#6b4a00; text-align:center; padding:.5rem 1rem; font-weight:600; border-bottom:1px solid #f0d58a; }
+  header { background:#fff; border-bottom:1px solid var(--ln); padding:.7rem 1.2rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:1.15rem; color:var(--ac); } .rol { margin-left:auto; display:flex; gap:.5rem; align-items:center; color:var(--mut); }
+  select,input { font:inherit; padding:.4rem .6rem; border:1px solid var(--ln); border-radius:8px; background:#fff; }
+  main { max-width:1100px; margin:0 auto; padding:1rem 1.2rem 3rem; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.7rem; margin-bottom:1rem; }
+  .k { background:#fff; border:1px solid var(--ln); border-radius:10px; padding:.6rem .9rem; cursor:pointer; } .k.on { border-color:var(--ac); box-shadow:0 0 0 2px #cfe0f7; } .k small { color:var(--mut); display:block; } .k b { font-size:1.5rem; }
+  .barra { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:.8rem; } .barra input { flex:1; min-width:220px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--ln); border-radius:10px; overflow:hidden; }
+  th,td { text-align:left; padding:.5rem .7rem; border-bottom:1px solid var(--ln); } th { background:#eef3f9; color:var(--mut); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  tr.fila { cursor:pointer; } tr.fila:hover { background:#f6f9fd; }
+  .est { padding:.12rem .6rem; border-radius:999px; font-size:.78rem; font-weight:600; }
+  .e-ingresado { background:#e6eefb; color:#244e9c; } .e-curso { background:#fff1d6; color:#8a5a00; } .e-resuelto { background:#dff3e6; color:#1e7e46; } .e-archivado { background:#e8edf3; color:#51606f; } .e-vencido { background:#fbe3e0; color:#a5301f; }
+  .panel { background:#fff; border:1px solid var(--ln); border-radius:12px; padding:1rem 1.1rem; margin-top:1rem; } .panel h2 { margin:0 0 .5rem; font-size:1.05rem; }
+  .tl { list-style:none; margin:.4rem 0 0; padding:0 0 0 1rem; border-left:2px solid var(--ln); } .tl li { margin:.5rem 0; position:relative; } .tl li::before { content:""; position:absolute; left:-1.34rem; top:.4rem; width:.6rem; height:.6rem; border-radius:50%; background:var(--ac); } .tl small { color:var(--mut); }
+  button { font:inherit; font-weight:600; padding:.45rem .9rem; border:0; border-radius:8px; background:var(--ac); color:#fff; cursor:pointer; } button.sec { background:#e6eefb; color:var(--ac); } button:disabled { background:#b6c3d4; cursor:default; }
+  .perm { color:var(--mut); font-size:.85rem; margin-top:.4rem; }
+</style></head><body>
+<div class="aviso">DEMO · expedientes, áreas y personas inventados · mini-versión: no está conectada a ninguna base real</div>
+<header>
+  <h1>Control · Seguimiento · Archivo</h1>
+  <div class="rol"><label for="rol">Ver como:</label>
+    <select id="rol"><option value="admin">Administración (ve todo)</option><option>Mesa de entrada</option><option>Legales</option><option>Contaduría</option><option>Obras</option></select></div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="barra"><input id="q" placeholder="Buscar por número, asunto o área…" autocomplete="off"><select id="fa"><option value="">Todas las áreas</option></select><button class="sec" id="nuevo">+ Ingresar expediente (demo)</button></div>
+  <table><thead><tr><th>N.º</th><th>Asunto</th><th>Área actual</th><th>Ingreso</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="perm" id="perm"></div>
+  <div class="panel" id="det" style="display:none"></div>
+</main>
+<script>
+  const AREAS = ['Mesa de entrada','Legales','Contaduría','Obras','Tesorería','Personal','Archivo'];
+  const ASUNTOS = ['Solicitud de habilitación comercial','Reclamo por alumbrado público','Pedido de informe de dominio','Convenio con cooperadora','Compra de insumos de oficina','Licencia por estudio','Plan de pagos de tasas','Obra de cordón cuneta','Pedido de copia de resolución','Rendición de fondos del mes'];
+  const ESTADOS = ['ingresado','curso','resuelto','archivado'];
+  let seed = 42; const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff) / 0x7fffffff;
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  const hoy = new Date(2026,11,1);
+  const EXP = Array.from({length:48}, (_,i) => {
+    const dias = Math.floor(rnd()*120), f = new Date(hoy - dias*864e5);
+    let est = pick(['ingresado','curso','curso','curso','resuelto','archivado']);
+    if (dias < 10 && est==='archivado') est = 'curso';
+    const area = est==='archivado' ? 'Archivo' : pick(AREAS.slice(0,6));
+    const pasos = [{a:'Mesa de entrada',d:'Ingresó el expediente', t:f}];
+    if (est!=='ingresado') { pasos.push({a:pick(AREAS.slice(1,4)),d:'Pase para dictamen',t:new Date(+f+3*864e5)}); }
+    if (est==='resuelto'||est==='archivado') pasos.push({a:area==='Archivo'?'Contaduría':area,d:'Resuelto y notificado',t:new Date(+f+9*864e5)});
+    if (est==='archivado') pasos.push({a:'Archivo',d:'Archivado (caja 12, estante B)',t:new Date(+f+14*864e5)});
+    return { n:`2026-${String(100+i).padStart(4,'0')}`, asunto:pick(ASUNTOS), area, f, est, dias, pasos };
+  }).sort((a,b)=>a.dias-b.dias);
+  EXP.forEach(e => { if ((e.est==='curso'||e.est==='ingresado') && e.dias>60) e.est='vencido'; });
+  const $ = id => document.getElementById(id); const fe = d => d.toLocaleDateString('es-AR');
+  const lbl = {ingresado:'Ingresado',curso:'En curso',resuelto:'Resuelto',archivado:'Archivado',vencido:'Vencido (+60 días)'}, cls = {ingresado:'e-ingresado',curso:'e-curso',resuelto:'e-resuelto',archivado:'e-archivado',vencido:'e-vencido'};
+  let fest = '';
+  AREAS.forEach(a => $('fa').insertAdjacentHTML('beforeend',`<option>${a}</option>`));
+  function lista(){
+    const rol = $('rol').value, q = $('q').value.toLowerCase(), fa = $('fa').value;
+    const visibles = EXP.filter(e => rol==='admin' || e.pasos.some(p=>p.a===rol) || e.area===rol);
+    $('perm').textContent = rol==='admin' ? 'Administración ve todos los expedientes.' : `Como «${rol}» solo ves los expedientes que pasaron por tu área (${visibles.length} de ${EXP.length}). En el sistema real esto lo aplican reglas a nivel de base de datos, no solo la pantalla.`;
+    const cnt = {}; ESTADOS.concat('vencido').forEach(s => cnt[s] = visibles.filter(e=>e.est===s).length);
+    $('kpis').innerHTML = `<div class="k ${fest===''?'on':''}" data-s=""><small>Total</small><b>${visibles.length}</b></div>` + ['curso','vencido','resuelto','archivado'].map(s=>`<div class="k ${fest===s?'on':''}" data-s="${s}"><small>${lbl[s]}</small><b>${cnt[s]}</b></div>`).join('');
+    document.querySelectorAll('.k').forEach(k => k.onclick = () => { fest = k.dataset.s; lista(); });
+    const rows = visibles.filter(e => (!fest||e.est===fest) && (!fa||e.area===fa) && (!q||(e.n+e.asunto+e.area).toLowerCase().includes(q)));
+    $('tb').innerHTML = rows.map(e => `<tr class="fila" data-n="${e.n}"><td><b>${e.n}</b></td><td>${e.asunto}</td><td>${e.area}</td><td>${fe(e.f)}</td><td><span class="est ${cls[e.est]}">${lbl[e.est]}</span></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--mut)">Sin resultados</td></tr>';
+    document.querySelectorAll('tr.fila').forEach(r => r.onclick = () => detalle(r.dataset.n));
+  }
+  function detalle(n){
+    const e = EXP.find(x=>x.n===n), p = $('det'); p.style.display = 'block';
+    p.innerHTML = `<h2>Expediente ${e.n} · ${e.asunto}</h2><span class="est ${cls[e.est]}">${lbl[e.est]}</span> &nbsp; Área actual: <b>${e.area}</b>
+      <ul class="tl">${e.pasos.map(s=>`<li><b>${s.a}</b> · ${s.d}<br><small>${fe(s.t)}</small></li>`).join('')}</ul>
+      <div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button id="pase" ${e.est==='archivado'?'disabled':''}>Hacer pase a otra área</button><button class="sec" id="arch" ${e.est==='archivado'?'disabled':''}>Archivar</button></div>`;
+    $('pase').onclick = () => { const nueva = pick(AREAS.filter(a=>a!==e.area&&a!=='Archivo')); e.area = nueva; e.est = 'curso'; e.pasos.push({a:nueva,d:'Pase de área (demo)',t:new Date()}); lista(); detalle(n); };
+    $('arch').onclick = () => { e.area='Archivo'; e.est='archivado'; e.pasos.push({a:'Archivo',d:'Archivado (demo)',t:new Date()}); lista(); detalle(n); };
+    p.scrollIntoView({behavior:'smooth'});
+  }
+  $('nuevo').onclick = () => { const i = EXP.length; const e = { n:`2026-${String(100+i).padStart(4,'0')}`, asunto:pick(ASUNTOS), area:'Mesa de entrada', f:new Date(), est:'ingresado', dias:0, pasos:[{a:'Mesa de entrada',d:'Ingresó el expediente (demo)',t:new Date()}] }; EXP.unshift(e); lista(); detalle(e.n); };
+  ['rol','fa'].forEach(i => $(i).onchange = lista); $('q').oninput = lista; lista();
+</script></body></html>
