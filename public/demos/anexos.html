@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anexos A-5 / A-6 · demo</title>
+<style>
+  :root { --fg:#1d2a38; --mut:#64748b; --ac:#1f4e79; --ok:#1e7e46; --ln:#dbe3ec; --bg:#f4f6f9; }
+  * { box-sizing:border-box; } body { margin:0; font:15px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--fg); background:var(--bg); }
+  .aviso { background:#fff4d6; color:#6b4a00; text-align:center; padding:.5rem 1rem; font-weight:600; border-bottom:1px solid #f0d58a; }
+  .app { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 38px); } @media (max-width:760px){ .app{ grid-template-columns:1fr; } }
+  aside { background:#fff; border-right:1px solid var(--ln); padding:1rem; } aside h2 { margin:0; color:var(--ac); font-size:1.2rem; } aside small { color:var(--mut); }
+  .muni { display:flex; justify-content:space-between; width:100%; padding:.55rem .7rem; margin-top:.4rem; border:0; border-radius:8px; background:transparent; font:inherit; cursor:pointer; text-align:left; }
+  .muni:hover { background:#eef3f9; } .muni.on { background:#dfeaf6; font-weight:600; } .muni span { color:var(--mut); }
+  main { padding:1.2rem 1.4rem 3rem; } h1 { margin:0; font-size:1.6rem; } .meta { color:var(--mut); margin:.2rem 0 1rem; }
+  .tri { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:.9rem; }
+  .card { background:#fff; border:1px solid var(--ln); border-radius:12px; padding:.9rem 1rem; } .card.sel { border:2px solid #2e9d5b; }
+  .card h3 { margin:0 0 .1rem; display:flex; justify-content:space-between; align-items:center; font-size:1.05rem; }
+  .tag { font-size:.75rem; padding:.15rem .6rem; border-radius:999px; background:#e8edf3; color:var(--mut); } .tag.ok { background:#dff3e6; color:var(--ok); }
+  ul.chk { list-style:none; padding:0; margin:.6rem 0; font-size:.9rem; } ul.chk li::before { content:"✓ "; color:var(--ok); font-weight:700; } ul.chk li.no::before { content:"✗ "; color:#c0392b; } ul.chk li.no { color:var(--mut); }
+  button.go { font:inherit; font-weight:600; padding:.5rem .9rem; border:0; border-radius:8px; background:var(--ac); color:#fff; cursor:pointer; } button.go:disabled { background:#a9b8c8; cursor:default; }
+  .out { margin-top:1.2rem; } table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--ln); border-radius:10px; overflow:hidden; margin-top:.5rem; }
+  th,td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--ln); font-size:.9rem; } th { background:#eef3f9; color:var(--mut); } td.n,th.n { text-align:right; }
+  .av { display:flex; gap:.6rem; padding:.6rem .8rem; border-radius:8px; margin-top:.5rem; background:#fff; border:1px solid var(--ln); border-left:4px solid #e0a000; } .av.afecta { border-left-color:#c0392b; } .av.info { border-left-color:#3b82c4; }
+  .av b { min-width:68px; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  .ok-box { background:#e8f6ee; border:1px solid #bfe3cd; padding:.6rem .9rem; border-radius:8px; margin-top:.8rem; color:#155b34; }
+</style></head><body>
+<div class="aviso">DEMO · municipios, planillas y montos inventados · programa de escritorio reducido a una mini-versión web</div>
+<div class="app">
+  <aside><h2>Anexos A-5 / A-6</h2><small>Tribunal de Cuentas</small><div id="lista" style="margin-top:.6rem"></div></aside>
+  <main>
+    <h1 id="nom"></h1><div class="meta" id="meta"></div>
+    <div class="tri" id="tri"></div>
+    <div class="out" id="out"></div>
+  </main>
+</div>
+<script>
+  // Todo es ficticio y ocurre en el navegador: no se cargan archivos reales.
+  const MUNIS = {
+    'Villa Ejemplo':   { cod:101, trims:[{n:'1º Trimestre',p:'Enero – Marzo 2026',ok:true,planillas:44,desde:2,hasta:45,enviado:true},{n:'2º Trimestre',p:'Abril – Junio 2026',ok:true,planillas:44,desde:46,hasta:89},{n:'3º Trimestre',p:'Julio – Septiembre 2026',ok:false},{n:'4º Trimestre',p:'Octubre – Diciembre 2026',ok:false}] },
+    'San Demo':        { cod:102, trims:[{n:'1º Trimestre',p:'Enero – Marzo 2026',ok:true,planillas:41,desde:1,hasta:41},{n:'2º Trimestre',p:'Abril – Junio 2026',ok:false},{n:'3º Trimestre',p:'Julio – Septiembre 2026',ok:false},{n:'4º Trimestre',p:'Octubre – Diciembre 2026',ok:false}] },
+    'Colonia Muestra': { cod:103, trims:[{n:'1º Trimestre',p:'Enero – Marzo 2026',ok:false},{n:'2º Trimestre',p:'Abril – Junio 2026',ok:false},{n:'3º Trimestre',p:'Julio – Septiembre 2026',ok:true,planillas:38,desde:90,hasta:127},{n:'4º Trimestre',p:'Octubre – Diciembre 2026',ok:false}] },
+  };
+  const AVISOS = [
+    { t:'afecta', k:'Numeración corrida', d:'La planilla 17 de recaudación figura como 16 en contabilidad. Es un desfase de un número que se repite en 42 planillas: no cambia los importes, pero explica por qué "no cierran" los números.' },
+    { t:'revisar', k:'Recibos en $0', d:'3 recibos tienen importe cero. Pueden ser anulaciones sin marcar; conviene confirmarlo con tesorería.' },
+    { t:'afecta', k:'Depósito con coma corrida', d:'El depósito del 12/08 figura como $ 4.820.000 y debería ser $ 48.200,00. Genera una diferencia de $ 4,77 millones en el mayor de Caja.' },
+    { t:'info', k:'Medio de pago sin clasificar', d:'2 recibos no traen medio de pago: el programa los toma como efectivo y lo informa.' },
+  ];
+  const $ = id => document.getElementById(id);
+  let actual = 'Villa Ejemplo';
+  const fmt = n => n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function lista(){ $('lista').innerHTML = Object.entries(MUNIS).map(([n,m]) => `<button class="muni ${n===actual?'on':''}" data-n="${n}">${n}<span>${m.cod}</span></button>`).join(''); document.querySelectorAll('.muni').forEach(b => b.onclick = () => { actual = b.dataset.n; render(); $('out').innerHTML=''; }); }
+  function render(){
+    lista(); const m = MUNIS[actual]; $('nom').textContent = actual; $('meta').textContent = `Código del Tribunal: ${m.cod} · Ejercicio 2026`;
+    $('tri').innerHTML = m.trims.map((t,i) => `<div class="card ${t.enviado?'sel':''}"><h3>${t.n}<span class="tag ${t.ok?'ok':''}">${t.enviado?'Enviado':t.ok?'Completo':'Sin datos'}</span></h3><div style="color:var(--mut);font-size:.88rem">${t.p}</div>
+      <ul class="chk">${t.ok ? `<li>Planillas diarias: <b>${t.planillas}</b> (n° ${t.desde} a ${t.hasta})</li><li>Listado de la oficina de cobros</li><li>Mayor de Caja</li><li>Plan de cuentas</li>` : `<li class="no">Planillas diarias: ninguna cargada</li><li class="no">Listado: falta</li><li class="no">Mayor de Caja: falta</li><li class="no">Plan de cuentas: falta</li>`}</ul>
+      <button class="go" data-i="${i}" ${t.ok?'':'disabled'}>${t.ok?'Generar anexos':'Faltan archivos'}</button></div>`).join('');
+    document.querySelectorAll('button.go').forEach(b => b.onclick = () => generar(+b.dataset.i));
+  }
+  function generar(i){
+    const t = MUNIS[actual].trims[i]; const base = 1000000 + t.planillas*7200;
+    const filas = ['Tasa de inmuebles','Tasa de comercios','Planes de pago','Intereses por mora','Otros'].map((c,k) => [c, Math.round(base*[.46,.27,.14,.08,.05][k]*100)/100]);
+    const total = filas.reduce((a,f)=>a+f[1],0);
+    $('out').innerHTML = `<h2 style="margin:0">Anexos generados · ${t.n} ${actual}</h2>
+      <div class="ok-box">A-5 y A-6 generados desde ${t.planillas} planillas (n° ${t.desde} a ${t.hasta}). Se cruzaron con el mayor de Caja y se emitió la hoja CONTROL.</div>
+      <h3 style="margin:1rem 0 .2rem">Anexo A-5 · recaudación por concepto</h3>
+      <table><thead><tr><th>Concepto</th><th class="n">Importe</th></tr></thead><tbody>${filas.map(f=>`<tr><td>${f[0]}</td><td class="n">$ ${fmt(f[1])}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><th class="n">$ ${fmt(total)}</th></tr></tfoot></table>
+      <h3 style="margin:1rem 0 .2rem">Hoja CONTROL · avisos explicados</h3>${AVISOS.map(a=>`<div class="av ${a.t}"><b>${a.t}</b><div><strong>${a.k}.</strong> ${a.d}</div></div>`).join('')}`;
+    $('out').scrollIntoView({behavior:'smooth'});
+  }
+  render();
+</script></body></html>
