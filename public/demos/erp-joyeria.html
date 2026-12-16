@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP Joyería · demo</title>
+<style>
+  :root { --fg:#2a2520; --mut:#7a6f63; --ac:#9c7a2b; --ln:#e7dfd2; --bg:#faf7f1; }
+  * { box-sizing:border-box; } body { margin:0; font:14.5px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--fg); background:var(--bg); }
+  .aviso { background:#fff4d6; color:#6b4a00; text-align:center; padding:.5rem 1rem; font-weight:600; border-bottom:1px solid #f0d58a; }
+  nav { background:#2a2520; display:flex; gap:.2rem; padding:.4rem .8rem; flex-wrap:wrap; align-items:center; } nav b { color:#e8c766; margin-right:1rem; }
+  nav button { background:transparent; color:#d8cfc0; border:0; padding:.45rem .9rem; border-radius:8px; font:inherit; cursor:pointer; } nav button.on { background:#9c7a2b; color:#fff; }
+  main { max-width:1050px; margin:0 auto; padding:1.1rem 1.2rem 3rem; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.7rem; margin-bottom:1rem; } .k { background:#fff; border:1px solid var(--ln); border-radius:10px; padding:.7rem .9rem; } .k small { color:var(--mut); display:block; } .k b { font-size:1.4rem; }
+  .card { background:#fff; border:1px solid var(--ln); border-radius:12px; padding:1rem 1.1rem; margin-bottom:1rem; } h2 { margin:0 0 .6rem; font-size:1.05rem; }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--ln); } th { color:var(--mut); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; } td.n,th.n { text-align:right; }
+  .bajo { color:#b3361f; font-weight:700; } .barra { height:10px; border-radius:6px; background:#f0e8d8; } .barra i { display:block; height:100%; border-radius:6px; background:var(--ac); }
+  input,select { font:inherit; padding:.4rem .6rem; border:1px solid var(--ln); border-radius:8px; background:#fff; } button.go { font:inherit; font-weight:600; padding:.45rem .9rem; border:0; border-radius:8px; background:var(--ac); color:#fff; cursor:pointer; }
+  .fila { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:.7rem; } .ok { background:#e8f6ee; border:1px solid #bfe3cd; color:#155b34; padding:.5rem .8rem; border-radius:8px; margin-top:.6rem; }
+</style></head><body>
+<div class="aviso">DEMO · productos, clientes y ventas inventados · mini-versión web del sistema de gestión para una joyería</div>
+<nav><b>◆ Joyería</b><button data-v="dash" class="on">Panel</button><button data-v="inv">Inventario</button><button data-v="ven">Ventas</button></nav>
+<main id="m"></main>
+<script>
+  const INV = [
+    ['AN-001','Anillo solitario plata 925',18,12,38500],['AN-002','Anillo sello oro 18k',5,4,214000],['AR-010','Aros argolla plata 925',32,15,19800],['AR-011','Aros perla cultivada',9,8,46500],
+    ['CO-020','Collar cadena eslabón plata',14,10,31200],['CO-021','Collar corazón oro 18k',3,5,172000],['PU-030','Pulsera tejida acero',41,20,12400],['PU-031','Pulsera dije plata 925',11,8,36900],
+    ['RE-040','Reloj acero dama',6,5,98000],['DI-050','Dije inicial plata 925',27,12,15800],
+  ];
+  const CLI = ['Lucía Ramos','Martín Gómez','Carla Núñez','Diego Paz','Sofía Benítez','Hugo Acosta','Valeria Cruz'];
+  let seed = 11; const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff)/0x7fffffff;
+  let VENTAS = Array.from({length:18},(_,i)=>{ const p = INV[Math.floor(rnd()*INV.length)], c = 1+Math.floor(rnd()*3); const d = new Date(2026,10,30-Math.floor(rnd()*30)); return { id:1000+i, f:d, cli:CLI[Math.floor(rnd()*CLI.length)], cod:p[0], desc:p[1], cant:c, total:p[4]*c }; }).sort((a,b)=>b.f-a.f);
+  const $ = (s,r=document) => r.querySelector(s), fmt = n => '$ '+n.toLocaleString('es-AR'), fe = d => d.toLocaleDateString('es-AR');
+  const vistas = {
+    dash(){
+      const tot = VENTAS.reduce((a,v)=>a+v.total,0), stock = INV.reduce((a,p)=>a+p[2]*p[4],0), bajos = INV.filter(p=>p[2]<p[3]);
+      const por = {}; VENTAS.forEach(v => por[v.desc] = (por[v.desc]||0)+v.total); const top = Object.entries(por).sort((a,b)=>b[1]-a[1]).slice(0,5), max = top[0][1];
+      return `<div class="kpis"><div class="k"><small>Ventas del mes</small><b>${fmt(tot)}</b></div><div class="k"><small>Operaciones</small><b>${VENTAS.length}</b></div><div class="k"><small>Valor del stock</small><b>${fmt(stock)}</b></div><div class="k"><small>Productos bajo mínimo</small><b class="bajo">${bajos.length}</b></div></div>
+      <div class="card"><h2>Más vendidos</h2>${top.map(t=>`<div style="margin:.5rem 0"><div style="display:flex;justify-content:space-between"><span>${t[0]}</span><b>${fmt(t[1])}</b></div><div class="barra"><i style="width:${t[1]/max*100}%"></i></div></div>`).join('')}</div>
+      <div class="card"><h2>Reponer pronto</h2><table><thead><tr><th>Producto</th><th class="n">Stock</th><th class="n">Mínimo</th></tr></thead><tbody>${bajos.map(p=>`<tr><td>${p[1]}</td><td class="n bajo">${p[2]}</td><td class="n">${p[3]}</td></tr>`).join('')||'<tr><td colspan=3>Todo en orden</td></tr>'}</tbody></table></div>`;
+    },
+    inv(){ return `<div class="card"><h2>Inventario</h2><div class="fila"><input id="b" placeholder="Buscar producto o código…"></div><table><thead><tr><th>Código</th><th>Producto</th><th class="n">Stock</th><th class="n">Precio</th></tr></thead><tbody id="tb"></tbody></table></div>`; },
+    ven(){ return `<div class="card"><h2>Nueva venta</h2><div class="fila"><select id="vp">${INV.map(p=>`<option value="${p[0]}">${p[1]} — ${fmt(p[4])} (stock ${p[2]})</option>`).join('')}</select><input id="vc" type="number" min="1" value="1" style="width:80px"><select id="vcl">${CLI.map(c=>`<option>${c}</option>`).join('')}</select><button class="go" id="vok">Registrar venta</button></div><div id="msg"></div></div>
+      <div class="card"><h2>Últimas ventas</h2><table><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th class="n">Cant.</th><th class="n">Total</th></tr></thead><tbody>${VENTAS.slice(0,12).map(v=>`<tr><td>${v.id}</td><td>${fe(v.f)}</td><td>${v.cli}</td><td>${v.desc}</td><td class="n">${v.cant}</td><td class="n">${fmt(v.total)}</td></tr>`).join('')}</tbody></table></div>`; },
+  };
+  function ir(v){ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('#m').innerHTML = vistas[v](); if (v==='inv') { const pintar = () => { const q = $('#b').value.toLowerCase(); $('#tb').innerHTML = INV.filter(p=>(p[0]+p[1]).toLowerCase().includes(q)).map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td class="n ${p[2]<p[3]?'bajo':''}">${p[2]}</td><td class="n">${fmt(p[4])}</td></tr>`).join(''); }; $('#b').oninput = pintar; pintar(); }
+    if (v==='ven') $('#vok').onclick = () => { const p = INV.find(x=>x[0]===$('#vp').value), c = Math.max(1,+$('#vc').value||1); if (c>p[2]) { $('#msg').innerHTML = `<div class="ok" style="background:#fdf1ef;border-color:#f0c3bb;color:#a5301f">Stock insuficiente: quedan ${p[2]}.</div>`; return; } p[2]-=c; VENTAS.unshift({id:VENTAS[0].id+1,f:new Date(),cli:$('#vcl').value,cod:p[0],desc:p[1],cant:c,total:p[4]*c}); ir('ven'); $('#msg').innerHTML = `<div class="ok">Venta registrada y stock descontado (demo).</div>`; }; }
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.v)); ir('dash');
+</script></body></html>
