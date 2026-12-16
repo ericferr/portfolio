@@ -514,3 +514,4 @@ main {
 .recorrido-captura { width: 100%; height: auto; border-radius: 10px; border: 1px solid #1f2a38; background: #fff; margin-top: .6rem; }
 .recorrido-aviso { margin: 0; padding: .6rem 1.1rem; text-align: center; font-size: .8rem; color: #8fa1b5; border-top: 1px solid #1f2a38; }
 
+.recorrido-ayuda { margin: 0; padding: .5rem 1.1rem; background: #10202f; border-top: 1px solid #1f2a38; color: #cfe0f3; font-size: .85rem; }

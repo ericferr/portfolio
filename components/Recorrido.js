@@ -72,6 +72,8 @@ export default function Recorrido({ lang = 'es' }) {
         </div>
       </div>
 
+      {s.ayuda && <p className="recorrido-ayuda">{s.ayuda[lang]}</p>}
+
       {s.url ? (
         <iframe key={s.id} className="recorrido-marco" src={s.url} title={d.nombre} loading="lazy" />
       ) : (
